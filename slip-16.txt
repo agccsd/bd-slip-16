@@ -1,0 +1,61 @@
+==================================================
+SLIP 16 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. List the files in the /user/data directory using an absolute path.
+hdfs dfs -ls /user/data
+
+b. Change into the /user/data/subdir directory using an absolute path.
+# Use /user/data/subdir directly in HDFS commands
+
+c. List the files in the current directory.
+hdfs dfs -ls /user/data/subdir
+
+d. Change into the root directory.
+hdfs dfs -ls /
+
+
+2. Consider a book txt file. Write a Map Reduce program to display word count in sorted order.
+from mrjob.job import MRJob
+
+class WordCount(MRJob):
+    def mapper(self, _, line):
+        words = line.split()
+        for word in words:
+            yield word.lower(), 1
+
+    def reducer(self, word, counts):
+        yield word, sum(counts)
+
+if __name__ == '__main__':
+    WordCount.run()
+
+
+3. Solve the following using Pig:
+Consider the employee.csv file in the format (eno, ename, salary, dept, age). Write Pig script to do the following:
+
+a. Load the data from csv file.
+emp = LOAD 'employee.csv' USING PigStorage(',')
+AS (eno:int, ename:chararray, salary:float, dept:chararray, age:int);
+DUMP emp;
+
+b. Dump all employees of Computer Department.
+computer = FILTER emp BY dept == 'Computer Department';
+DUMP computer;
+
+c. Group the employees by department.
+grouped = GROUP emp BY dept;
+DUMP grouped;
+
+d. Dump department wise employee having maximum age.
+grouped = GROUP emp BY dept;
+max_age = FOREACH grouped
+GENERATE group AS Department, MAX(emp.age) AS Maximum_Age;
+DUMP max_age;
+
+e. Dump department wise sum of salary.
+grouped = GROUP emp BY dept;
+result = FOREACH grouped
+GENERATE group AS Department, SUM(emp.salary) AS Total_Salary;
+DUMP result;
